@@ -12,12 +12,28 @@ type Props = {
 /**
  * Silent recording of the real product, layered over the cover image.
  * Plays on hover. Touch screens have no hover, so it plays while the card is on screen.
- * Nothing downloads until the first play.
+ * Loads when the card is about to scroll into view, so the first hover starts right away.
  */
 export default function ProjectDemoVideo({ src, title, active }: Props) {
   const ref = useRef<HTMLVideoElement>(null);
   const [inView, setInView] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const [near, setNear] = useState(false);
+
+  useEffect(() => {
+    const video = ref.current;
+    if (!video || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setNear(true);
+        observer.disconnect();
+      },
+      { rootMargin: "300px 0px" },
+    );
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const video = ref.current;
@@ -54,7 +70,7 @@ export default function ProjectDemoVideo({ src, title, active }: Props) {
         muted
         loop
         playsInline
-        preload="none"
+        preload={near ? "auto" : "none"}
         aria-label={`${title} demo recording`}
         onPlaying={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
