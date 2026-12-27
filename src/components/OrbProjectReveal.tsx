@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, ArrowUp } from "lucide-react";
 import { animateLightningStrike, buildStrikeOrigins, fitCanvas } from "@/lib/lightning";
 import { publicUrl } from "@/lib/publicUrl";
@@ -10,6 +10,8 @@ const ORB_POSTER = publicUrl("orb-poster.jpg");
 const AUTO_STRIKE_MS = 600;
 
 type Phase = "idle" | "striking" | "exploding" | "revealed";
+
+type BoltBox = { left: number; top: number; width: number; height: number };
 
 type OrbProjectRevealProps = {
   children: ReactNode;
@@ -29,7 +31,8 @@ export default function OrbProjectReveal({ children }: OrbProjectRevealProps) {
 
   const [phase, setPhase] = useState<Phase>("idle");
   const [showGallery, setShowGallery] = useState(false);
-  const [fullscreenBolt, setFullscreenBolt] = useState(false);
+  /** Screen-sized box, placed relative to the stage so the bolts scroll with the page. */
+  const [boltBox, setBoltBox] = useState<BoltBox | null>(null);
   const [ballCenter, setBallCenter] = useState({ x: 0, y: 0 });
   const [orbHidden, setOrbHidden] = useState(false);
   const impactHandledRef = useRef(false);
@@ -49,21 +52,24 @@ export default function OrbProjectReveal({ children }: OrbProjectRevealProps) {
     resize();
     window.addEventListener("resize", resize);
     return () => window.removeEventListener("resize", resize);
-  }, [fullscreenBolt]);
+  }, [boltBox]);
 
-  const getOrbCenterInViewport = useCallback(() => {
-    const orb = orbRef.current;
-    if (!orb) return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
-    const or = orb.getBoundingClientRect();
-    return {
-      x: or.left + or.width / 2,
-      y: or.top + or.height / 2,
-    };
-  }, []);
+  const heightBeforeReveal = useRef<number | null>(null);
 
   const showGalleryNow = useCallback(() => {
+    const rect = stageRef.current?.getBoundingClientRect();
+    // Already scrolled past: remember the height so the page can be held in place.
+    heightBeforeReveal.current = rect && rect.bottom < 120 ? rect.height : null;
     setShowGallery(true);
   }, []);
+
+  useLayoutEffect(() => {
+    const before = heightBeforeReveal.current;
+    const stage = stageRef.current;
+    if (!showGallery || before === null || !stage) return;
+    heightBeforeReveal.current = null;
+    window.scrollBy({ top: stage.getBoundingClientRect().height - before, behavior: "instant" });
+  }, [showGallery]);
 
   const finishReveal = useCallback(() => {
     setPhase("revealed");
@@ -84,24 +90,42 @@ export default function OrbProjectReveal({ children }: OrbProjectRevealProps) {
     impactHandledRef.current = false;
     setOrbHidden(false);
     setPhase("striking");
-    setFullscreenBolt(true);
+
+    const stage = stageRef.current?.getBoundingClientRect();
+    const orb = orbRef.current?.getBoundingClientRect();
+    if (!stage || !orb) {
+      finishReveal();
+      return;
+    }
+    const box = {
+      left: -stage.left,
+      top: -stage.top,
+      width: document.documentElement.clientWidth,
+      height: window.innerHeight,
+    };
+    const center = {
+      x: orb.left + orb.width / 2 - stage.left,
+      y: orb.top + orb.height / 2 - stage.top,
+    };
+    setBoltBox(box);
+    setBallCenter(center);
 
     const runStrike = () => {
       const canvas = canvasRef.current;
       if (!canvas) {
-        setFullscreenBolt(false);
+        setBoltBox(null);
         finishReveal();
         return;
       }
 
       fitCanvas(canvas);
 
-      const { x: cx, y: cy } = getOrbCenterInViewport();
-      setBallCenter({ x: cx, y: cy });
+      const cx = center.x - box.left;
+      const cy = center.y - box.top;
 
       const origins = buildStrikeOrigins(
-        window.innerWidth,
-        window.innerHeight,
+        box.width,
+        box.height,
         cx,
         cy,
       );
@@ -132,14 +156,14 @@ export default function OrbProjectReveal({ children }: OrbProjectRevealProps) {
         lingerFrames: 2,
         onReachTarget: triggerBall,
         onComplete() {
-          setFullscreenBolt(false);
+          setBoltBox(null);
           if (!impactHandledRef.current) triggerBall();
         },
       });
     };
 
     requestAnimationFrame(() => requestAnimationFrame(runStrike));
-  }, [phase, getOrbCenterInViewport, finishReveal]);
+  }, [phase, finishReveal]);
 
   useEffect(() => {
     return () => stopBolt.current?.();
@@ -173,10 +197,11 @@ export default function OrbProjectReveal({ children }: OrbProjectRevealProps) {
       <canvas
         ref={canvasRef}
         className={
-          fullscreenBolt
-            ? "pointer-events-none fixed inset-0 z-[200] h-screen w-screen"
+          boltBox
+            ? "pointer-events-none absolute z-[200] max-w-none"
             : "pointer-events-none absolute inset-0 z-30 h-full w-full"
         }
+        style={boltBox ?? undefined}
         aria-hidden
       />
 

@@ -72,7 +72,7 @@ export type ElectricBallProps = {
   /** Fires near the end of debris — after the burst, before canvas teardown. */
   onShatterSettled?: () => void;
   onComplete?: () => void;
-  /** Orb center in viewport pixels (matches GIF). */
+  /** Orb center in pixels from the positioned parent's top left, so the burst scrolls with the page. */
   centerX: number;
   centerY: number;
   /** Ball radius at start — half of orb diameter. */
@@ -280,17 +280,21 @@ export default function ElectricBall({
     shatterSettledFiredRef.current = false;
 
     const fit = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = window.innerWidth;
-      const h = window.innerHeight;
+      // Taller than the screen so scrolling mid-burst never shows a cut edge.
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const w = document.documentElement.clientWidth;
+      const pageR = Math.hypot(w / 2, window.innerHeight / 2) * 1.06;
+      const h = Math.ceil(pageR * 2);
+      const parentLeft = cv.parentElement?.getBoundingClientRect().left ?? 0;
+      cv.style.left = `${-parentLeft}px`;
+      cv.style.top = `${centerY - h / 2}px`;
       cv.width = Math.max(1, Math.floor(w * dpr));
       cv.height = Math.max(1, Math.floor(h * dpr));
       cv.style.width = `${w}px`;
       cv.style.height = `${h}px`;
       drawCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const CX = centerX > 0 ? centerX : w / 2;
-      const CY = centerY > 0 ? centerY : h / 2;
-      const pageR = Math.hypot(w / 2, h / 2) * 1.06;
+      const CX = centerX + parentLeft;
+      const CY = h / 2;
       return { W: w, H: h, CX, CY, pageR };
     };
 
@@ -540,7 +544,7 @@ export default function ElectricBall({
   return (
     <canvas
       ref={canvasRef}
-      className="pointer-events-none fixed inset-0 z-[185] block h-full w-full"
+      className="pointer-events-none absolute z-[185] block max-w-none [mask-image:linear-gradient(transparent,#000_12%,#000_88%,transparent)]"
       aria-hidden
     />
   );

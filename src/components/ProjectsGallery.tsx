@@ -1,10 +1,11 @@
-import { Fragment } from "react";
+import { Fragment, useState } from "react";
 import ProjectDivider from "@/components/ProjectDivider";
 import { ArrowUpRight, ExternalLink, Sparkles } from "lucide-react";
 import ElectricBorder from "@/components/ElectricBorder";
 import { ELECTRIC_BORDER_HEX } from "@/lib/electricTheme";
 import { projects, type Project } from "@/data/portfolio-projects";
 import ProjectCoverImage from "@/components/ProjectCoverImage";
+import ProjectDemoVideo from "@/components/ProjectDemoVideo";
 
 type CardProject = {
   slug: string;
@@ -12,6 +13,7 @@ type CardProject = {
   description: string;
   role: string;
   cover: string;
+  demo?: string;
   tags: string[];
   link?: string;
   featured?: boolean;
@@ -25,6 +27,7 @@ function cardFromProject(p: Project, featured = false): CardProject {
     description: p.tagline,
     role: p.role,
     cover: p.cover,
+    demo: p.demo,
     tags: p.stack.slice(0, 4),
     featured,
     ...(link ? { link } : {}),
@@ -35,6 +38,7 @@ const cardProjects = projects.map((p, i) => cardFromProject(p, i === 0));
 
 function ProjectCard({ project }: { project: CardProject }) {
   const hasLive = Boolean(project.link);
+  const [active, setActive] = useState(false);
 
   const shell = (
     <div className="project-card group relative flex h-full flex-col overflow-hidden rounded-3xl border bg-gradient-to-br from-white/[0.08] to-white/[0.02] backdrop-blur-md lg:flex-row">
@@ -55,8 +59,11 @@ function ProjectCard({ project }: { project: CardProject }) {
           }
         />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+        {project.demo ? (
+          <ProjectDemoVideo src={project.demo} title={project.title} active={active} />
+        ) : null}
         {project.featured ? (
-          <span className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-cyan-400/40 bg-cyan-500/15 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-cyan-100">
+          <span className="absolute right-4 top-4 z-[2] inline-flex items-center gap-1.5 rounded-full border border-cyan-400/40 bg-cyan-500/15 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-cyan-100">
             <Sparkles className="h-3 w-3" aria-hidden />
             Featured
           </span>
@@ -106,6 +113,10 @@ function ProjectCard({ project }: { project: CardProject }) {
         rel="noopener noreferrer"
         className="block h-full"
         data-cursor-hover
+        onPointerEnter={(e) => e.pointerType === "mouse" && setActive(true)}
+        onPointerLeave={() => setActive(false)}
+        onFocus={(e) => e.currentTarget.matches(":focus-visible") && setActive(true)}
+        onBlur={() => setActive(false)}
       >
         {shell}
       </a>

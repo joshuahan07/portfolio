@@ -13,6 +13,8 @@ export type Project = {
   stack: string[];
   liveUrl: string;
   cover: string;
+  /** Silent recording in `public/demos`, played when the card is hovered. */
+  demo?: string;
   problem: string[];
   built: string[];
   decisions: Decision[];
@@ -30,6 +32,7 @@ export const projects: Project[] = [
     stack: ["Next.js", "TipTap", "Gemini API", "Supabase", "PostHog"],
     liveUrl: "https://paralume.ai",
     cover: "/projects/paralume.jpg",
+    demo: "demos/paralume.mp4",
     problem: [],
     built: [],
     decisions: [],
@@ -45,6 +48,7 @@ export const projects: Project[] = [
     stack: ["Python", "Playwright", "Gemini API", "Computer use"],
     liveUrl: "https://github.com/joshuahan07/tastelabsuxprobe",
     cover: "/projects/taste-labs.jpg",
+    demo: "demos/taste-labs.mp4",
     problem: [],
     built: [],
     decisions: [],
@@ -60,6 +64,7 @@ export const projects: Project[] = [
     stack: ["React (single-file demo)"],
     liveUrl: "https://grc-demo.vercel.app/",
     cover: "/projects/great-rivers.jpg",
+    demo: "demos/great-rivers.mp4",
     problem: [],
     built: [],
     decisions: [],
@@ -75,6 +80,7 @@ export const projects: Project[] = [
     stack: ["Vite", "React", "Tailwind v4", "shadcn/ui", "Supabase"],
     liveUrl: "https://thurten-e.vercel.app/",
     cover: "/projects/thurtene.jpg",
+    demo: "demos/thurtene.mp4",
     problem: [],
     built: [],
     decisions: [],
@@ -90,6 +96,7 @@ export const projects: Project[] = [
     stack: ["Next.js 14", "TypeScript", "Supabase"],
     liveUrl: "https://ontrack-flame.vercel.app/",
     cover: "/projects/ontrack.jpg",
+    demo: "demos/ontrack.mp4",
     problem: [],
     built: [],
     decisions: [],
@@ -105,6 +112,7 @@ export const projects: Project[] = [
     stack: ["Next.js", "Socket.IO", "Custom game engine"],
     liveUrl: "https://outrank-two.vercel.app/",
     cover: "/projects/outrank.jpg",
+    demo: "demos/outrank.mp4",
     problem: [],
     built: [],
     decisions: [],
