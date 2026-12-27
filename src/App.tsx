@@ -7,13 +7,13 @@ import Connect from "./sections/Connect";
 
 export default function App() {
   return (
-    <div className="relative min-h-screen bg-[#0a0a0f]">
+    <div className="relative min-h-screen overflow-x-clip bg-[#0a0a0f]">
       <AntigravitySiteBackdrop />
       <Navigation />
       <main className="relative z-10">
         <Hero />
-        <About />
         <Projects />
+        <About />
         <Connect />
       </main>
     </div>

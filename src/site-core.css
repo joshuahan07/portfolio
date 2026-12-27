@@ -341,7 +341,8 @@
   width: 100%;
   height: 1px;
   background: rgba(34, 211, 238, 0.22);
-  overflow: visible;             /* the packet's glow spills past the hairline */
+  overflow-x: clip;              /* the packet travels past the edge; don't widen the page */
+  overflow-y: visible;           /* its glow still spills above and below the hairline */
 }
 
 .pulse-rail__packet {

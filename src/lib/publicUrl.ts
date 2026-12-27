@@ -1,5 +1,5 @@
 /** Bump when replacing files under `/public` so browsers pick up new raster assets. */
-export const PUBLIC_ASSET_VERSION = "12";
+export const PUBLIC_ASSET_VERSION = "13";
 
 /** URL for a file under `/public`. Works whether `vite.config` uses `base: '/'` or a subpath. */
 export function publicUrl(

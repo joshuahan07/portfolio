@@ -10,6 +10,7 @@ type CardProject = {
   slug: string;
   title: string;
   description: string;
+  role: string;
   cover: string;
   tags: string[];
   link?: string;
@@ -21,7 +22,8 @@ function cardFromProject(p: Project, featured = false): CardProject {
   return {
     slug: p.slug,
     title: p.title,
-    description: [p.tagline, p.role].filter(Boolean).join(" · "),
+    description: p.tagline,
+    role: p.role,
     cover: p.cover,
     tags: p.stack.slice(0, 4),
     featured,
@@ -70,7 +72,8 @@ function ProjectCard({ project }: { project: CardProject }) {
             <ArrowUpRight className="h-5 w-5 shrink-0 text-slate-500 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-cyan-300" />
           ) : null}
         </div>
-        <p className="mb-5 flex-1 text-sm leading-relaxed text-slate-400">{project.description}</p>
+        <p className="mb-3 text-sm font-medium text-cyan-200/80">{project.role}</p>
+        <p className="mb-5 text-base leading-relaxed text-slate-300">{project.description}</p>
         <div className="flex flex-wrap gap-2">
           {project.tags.map((tag) => (
             <span
@@ -85,7 +88,7 @@ function ProjectCard({ project }: { project: CardProject }) {
           {hasLive ? (
             <span className="inline-flex items-center gap-2 text-sm font-medium text-cyan-300">
               <ExternalLink className="h-4 w-4" />
-              View live project
+              {project.link?.startsWith("https://github.com/") ? "View on GitHub" : "View live project"}
             </span>
           ) : (
             <span className="text-sm font-medium text-slate-500">Coming soon</span>

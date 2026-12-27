@@ -3,7 +3,6 @@ import { BrowserRouter, Route, Routes } from "react-router";
 import "./index.css";
 import "./site-core.css";
 import "./about-cards.css";
-import "./about-cinematic.css";
 import App from "./App.tsx";
 import AboutPreview from "./pages/AboutPreview.tsx";
 

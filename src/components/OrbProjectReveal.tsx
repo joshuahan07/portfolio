@@ -4,7 +4,10 @@ import { animateLightningStrike, buildStrikeOrigins, fitCanvas } from "@/lib/lig
 import { publicUrl } from "@/lib/publicUrl";
 import ElectricBall from "@/components/ElectricBall";
 
-const ORB_GIF = publicUrl("4dcf762a7ee18d694296e1d9c1e4adf0.gif");
+const ORB_VIDEO = publicUrl("orb.mp4");
+const ORB_POSTER = publicUrl("orb-poster.jpg");
+/** How long the orb stays on screen before it goes off by itself. */
+const AUTO_STRIKE_MS = 600;
 
 type Phase = "idle" | "striking" | "exploding" | "revealed";
 
@@ -142,6 +145,25 @@ export default function OrbProjectReveal({ children }: OrbProjectRevealProps) {
     return () => stopBolt.current?.();
   }, []);
 
+  // Projects must never depend on a click: strike once the orb is in view.
+  useEffect(() => {
+    const orb = orbRef.current;
+    if (phase !== "idle" || !orb) return;
+    let timer = 0;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        window.clearTimeout(timer);
+        if (entry.isIntersecting) timer = window.setTimeout(handleStrike, AUTO_STRIKE_MS);
+      },
+      { threshold: 0.6 },
+    );
+    observer.observe(orb);
+    return () => {
+      window.clearTimeout(timer);
+      observer.disconnect();
+    };
+  }, [phase, handleStrike]);
+
   const showOrbButton = phase === "idle" || (phase === "striking" && !orbHidden);
   const showArrows = showOrbButton;
   const isStriking = phase === "striking";
@@ -193,24 +215,23 @@ export default function OrbProjectReveal({ children }: OrbProjectRevealProps) {
                   height: 200,
                   cursor: phase === "idle" ? "pointer" : "default",
                 }}
-                aria-label="Click to reveal my projects"
+                aria-label="Reveal my projects"
               >
-                <img
-                  src={ORB_GIF}
-                  alt=""
+                <video
+                  src={ORB_VIDEO}
+                  poster={ORB_POSTER}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  aria-hidden
                   className="pointer-events-none h-full w-full rounded-full object-cover"
-                  draggable={false}
                 />
               </button>
             ) : null}
 
           </div>
 
-          {showArrows ? (
-            <p className="orb-cta-pulse mt-14 max-w-md text-center font-mono text-[16.8px] font-medium uppercase tracking-[0.35em] text-cyan-200/90 sm:mt-16 sm:max-w-lg">
-              Click to see my work
-            </p>
-          ) : null}
         </div>
       ) : null}
 
@@ -225,7 +246,7 @@ export default function OrbProjectReveal({ children }: OrbProjectRevealProps) {
         />
       ) : null}
 
-      {showGallery ? (
+      {showGallery || phase === "revealed" ? (
         <div className="projects-gallery-reveal relative z-[190]">
           {children}
         </div>

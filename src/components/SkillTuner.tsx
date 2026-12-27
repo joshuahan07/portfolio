@@ -140,7 +140,16 @@ export default function SkillTuner({
 
       // static, loudest between stations
       let nearest = 1;
-      for (const st of stations) nearest = Math.min(nearest, Math.abs(st.p - needle));
+      let nearestIdx = 0;
+      stations.forEach((st, i) => {
+        const d = Math.abs(st.p - needle);
+        if (d < nearest) {
+          nearest = d;
+          nearestIdx = i;
+        }
+      });
+      // Labels overlap on narrow screens, so show only the one being tuned.
+      const narrow = w < 720;
       if (!reduced) {
         ctx.save();
         ctx.globalCompositeOperation = "lighter";
@@ -191,7 +200,10 @@ export default function SkillTuner({
 
         ctx.globalAlpha = 0.18 + lock * 0.82;
         ctx.fillStyle = lock > 0.8 ? COL.core : COL.rim;
-        ctx.fillText(txt, x, labelY);
+        if (!narrow || idx === nearestIdx) {
+          const half = ctx.measureText(txt).width / 2 + 4;
+          ctx.fillText(txt, Math.max(half, Math.min(w - half, x)), labelY);
+        }
 
         // the station's own mark on the ruler, growing as it locks
         ctx.globalAlpha = 0.25 + lock * 0.75;

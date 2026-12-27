@@ -495,7 +495,7 @@ export default function Hero() {
         <div className="min-h-[2.75rem]">
           {nameRevealed ? (
             <SignalLock
-              text="Developer · Founder · Student"
+              text="Product Builder · Founder · Student"
               delayMs={100}
               className="text-xl sm:text-2xl md:text-3xl text-slate-400 tracking-wide"
               style={{ fontFamily: '"Arial Black", "Helvetica Neue", Impact, sans-serif', fontWeight: 900 }}
@@ -536,7 +536,7 @@ export default function Hero() {
         >
           <div
             id="hero-skill-ticker"
-            className="relative left-1/2 w-screen max-w-[100vw] -translate-x-1/2 border-t border-white/10 bg-[#08080f]/95 px-6 py-3"
+            className="relative w-screen max-w-[100vw] shrink-0 border-t border-white/10 bg-[#08080f]/95 px-6 py-3"
           >
             <SkillTuner
               items={["Product Strategy", "User Research", "Roadmapping", "Prototyping", "Full-Stack", "Design"]}

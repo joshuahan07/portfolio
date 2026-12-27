@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import AboutInkSplatShowcase from "@/components/about-cinematic/AboutInkSplatShowcase";
+import AboutPhosphorCard from "@/components/about-cinematic/AboutPhosphorCard";
 
 export default function AboutPreview() {
   return (
@@ -17,7 +17,7 @@ export default function AboutPreview() {
         <h1 className="mb-10 text-center text-2xl font-semibold tracking-tight text-white">
           About
         </h1>
-        <AboutInkSplatShowcase />
+        <AboutPhosphorCard />
       </div>
     </div>
   );

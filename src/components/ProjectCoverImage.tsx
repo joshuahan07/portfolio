@@ -56,7 +56,7 @@ export default function ProjectCoverImage({
       alt={`${title} cover preview`}
       width={1600}
       height={1000}
-      loading="eager"
+      loading="lazy"
       decoding="async"
       onError={() => setIndex((i) => i + 1)}
       className={`h-full w-full bg-black/80 transition-transform duration-700 group-hover:scale-[1.03] ${fitClass} ${position}`}

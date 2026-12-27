@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { MapPin } from "lucide-react";
-import AboutInkSplatShowcase from "@/components/about-cinematic/AboutInkSplatShowcase";
+import AboutPhosphorCard from "@/components/about-cinematic/AboutPhosphorCard";
 import SectionHeader from "@/components/SectionHeader";
 import { publicUrl } from "@/lib/publicUrl";
 gsap.registerPlugin(ScrollTrigger);
@@ -21,6 +21,8 @@ type ExperienceEntry = {
   role: string | string[];
   dates: string;
   location: string;
+  /** One line on what came out of the work. */
+  result?: string;
   logo: string;
   logoAlt: string;
   /** `contain` keeps tall/wide marks (e.g. Paralume pencil) from being cropped. */
@@ -54,6 +56,8 @@ const experiences: ExperienceEntry[] = [
     role: "Product Operations Intern",
     dates: "June - August 2026",
     location: "Remote",
+    result:
+      "Analyzed about 1,500 survey responses from instructors, then built a roadmap portal where they can vote on features.",
     logo: "logos/mcgraw-hill.png",
     logoAlt: "McGraw Hill",
   },
@@ -62,6 +66,8 @@ const experiences: ExperienceEntry[] = [
     role: "Co-Founder & COO",
     dates: "January 2026 - Present",
     location: "St. Louis, MO",
+    result:
+      "Surveyed 159 students, wrote the PRD, and shipped 6 core features of an AI writing coach. Skandalaris Venture Competition semifinalist.",
     logo: "logos/paralume.png",
     logoAlt: "Paralume",
     logoFit: "contain",
@@ -71,6 +77,8 @@ const experiences: ExperienceEntry[] = [
     role: "Consultant",
     dates: "January - May 2026",
     location: "St. Louis, MO",
+    result:
+      "Prototyped a sync between two finance systems, then rebuilt it as a review queue after staff said they couldn't trust automated edits.",
     logo: "logos/great-rivers.png",
     logoAlt: "Great Rivers Environmental Law Center",
   },
@@ -79,6 +87,8 @@ const experiences: ExperienceEntry[] = [
     role: ["Vice President", "Project Management Lead"],
     dates: "January 2026 - Present",
     location: "St. Louis, MO",
+    result:
+      "Helped select 41 developers and leads from 100+ applicants, and run check-ins across 7 client projects.",
     logo: "logos/gdg.png",
     logoAlt: "Google Developer Groups",
   },
@@ -87,6 +97,8 @@ const experiences: ExperienceEntry[] = [
     role: "Founder & Builder",
     dates: "August - December 2025",
     location: "St. Louis, MO",
+    result:
+      "Built and launched a course schedule planner solo. The pitch won 2nd of 80+ teams at the WashU Olin elevator pitch competition.",
     logo: "logos/ontrack.png",
     logoAlt: "OnTrack",
   },
@@ -95,6 +107,8 @@ const experiences: ExperienceEntry[] = [
     role: "Recreation Leader",
     dates: "May - July 2025",
     location: "West Hollywood, CA",
+    result:
+      "Ran check-ins, registrations, and facility reservations, and helped run competitive tournaments.",
     logo: "logos/west-hollywood.png",
     logoAlt: "City of West Hollywood",
   },
@@ -103,6 +117,8 @@ const experiences: ExperienceEntry[] = [
     role: "Teaching Assistant",
     dates: "January - May 2025",
     location: "Studio City, CA",
+    result:
+      "Guided students one on one, graded work, and tracked their progress.",
     logo: "logos/kumon.png",
     logoAlt: "Kumon",
   },
@@ -197,15 +213,15 @@ export default function About() {
       </div>
 
       <div className="relative z-10 mx-auto max-w-5xl">
-      <div className="mb-10 md:mb-14">
-        <AboutInkSplatShowcase />
-      </div>
-
       <SectionHeader
         eyebrow="Profile"
         title="About me"
-        description="Developer · founder · student — building products end to end."
+        showDivider={false}
       />
+
+      <div className="about-me-card -mt-10 mb-10 md:mb-14">
+        <AboutPhosphorCard />
+      </div>
 
       <h3 className="mb-4 text-center font-mono text-[11px] font-semibold uppercase tracking-[0.4em] text-slate-500">
         Education
@@ -327,6 +343,9 @@ export default function About() {
                           ),
                         )}
                       </div>
+                      {job.result ? (
+                        <p className="mt-4 text-sm leading-relaxed text-slate-300">{job.result}</p>
+                      ) : null}
                     </div>
                   </article>
                 </div>

@@ -16,8 +16,6 @@ export default function AboutPhosphorCard() {
     <div className="relative flex min-h-[min(580px,82vh)] w-full items-center justify-center px-4 py-10 sm:px-6">
       <PhosphorScope
         startOnView
-        loop
-        loopDelayMs={5000}
         className="about-phosphor-card w-full max-w-lg overflow-hidden rounded-2xl border border-cyan-300/40 bg-gradient-to-b from-[#061420] to-[#020609] p-7 sm:p-8"
       >
         <div style={{ display: "block", width: "fit-content", margin: "0 auto 1.5rem", textAlign: "center" }}>
